@@ -810,7 +810,7 @@ Java_com_limelight_binding_video_XrRenderer_nativeDrawPanel(
     ctx->separationCurrent = separation;
     int64_t startNs = nowNs();
     ctx->edgeCorrection = edgeCorrection;
-    renderVideoFrame(ctx, texMatrix, separation, refreshWarpInputs || !ctx->everRendered);
+    renderVideoFrame(ctx, texMatrix, separation, 0.0f, refreshWarpInputs || !ctx->everRendered);
     if (ctx->depthVideoSession) updateVideoDepthBudget(ctx, startNs, refreshHz);
     return eglSwapBuffers(ctx->eglDisplay, ctx->panelSurface) == EGL_TRUE;
 }

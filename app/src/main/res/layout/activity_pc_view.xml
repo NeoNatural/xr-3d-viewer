@@ -38,14 +38,27 @@
         android:text="@string/browse_web_video"
         android:textSize="20sp" />
 
-    <ImageButton
-        android:id="@+id/settingsButton"
-        android:layout_width="64dp"
-        android:layout_height="64dp"
-        android:padding="14dp"
-        android:scaleType="fitCenter"
-        android:contentDescription="@string/media_settings"
-        android:src="@drawable/ic_settings"
-        android:tint="?android:attr/textColorPrimary"
-        style="?android:attr/borderlessButtonStyle" />
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/settingsButton"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="@string/media_settings"
+            android:src="@drawable/ic_settings"
+            android:tint="?android:attr/textColorPrimary"
+            style="?android:attr/borderlessButtonStyle" />
+
+        <Button
+            android:id="@+id/releaseUpdate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+    </LinearLayout>
 </LinearLayout>

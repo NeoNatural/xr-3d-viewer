@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9 — 2026-12-02
+
+- 沉浸式 3D 新增横向头部运动视差。首页可自动下载并校验 GitHub 正式版更新。
+- Head-tracked horizontal parallax in immersive 3D and verified release updates from the home screen.
+- [完整更新说明 / Full release notes](.github/release-notes/v0.9.md)
+
 ## v0.8 — 2026-11-25
 
 - 网页视频转 3D、Quest 窗口播放、默认启用新版边缘填充、中英文界面。

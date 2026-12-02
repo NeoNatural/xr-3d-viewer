@@ -581,6 +581,7 @@ typedef struct {
     // again even though SurfaceTexture has nothing new to latch.
     int stereoRedrawPending;
     int edgeCorrection;
+    float drawnViewBias;
     int drawnEdgeCorrection;
     float distanceOverride;
     float screenOverride;
@@ -1170,7 +1171,7 @@ GLuint compileShader(GLenum type, const char* src);
 int linkProgram(GLuint* out, const char* fragmentSrc, const char* what);
 int initGl(XrCtx* ctx);
 void updateVideoDepthBudget(XrCtx* ctx, int64_t startNs, float hz);
-void renderVideoFrame(XrCtx* ctx, const float* texMatrix, float separation, int refreshWarpInputs);
+void renderVideoFrame(XrCtx* ctx, const float* texMatrix, float separation, float viewBias, int refreshWarpInputs);
 
 // xr_depth.c: the depth model staging and the stage thread's uploads
 int initDepthModel(XrCtx* ctx);

@@ -2,7 +2,12 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:seekbar="http://schemas.moonlight-stream.com/apk/res/seekbar">
 
-    <PreferenceCategory android:title="@string/general_settings">
+    <PreferenceCategory android:key="general_settings" android:title="@string/general_settings">
+        <CheckBoxPreference
+            android:key="download_release_updates"
+            android:title="@string/update_auto_title"
+            android:summary="@string/update_auto_summary"
+            android:defaultValue="true" />
         <ListPreference
             android:key="playback_presentation"
             android:title="@string/playback_mode"

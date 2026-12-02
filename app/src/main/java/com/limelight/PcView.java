@@ -14,11 +14,14 @@ import com.limelight.utils.WarningDialog;
 
 /** Media-first launcher. The former GameStream host grid no longer participates in startup. */
 public final class PcView extends LocalizedActivity {
+    private HomeUpdate updates;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         PreferenceManager.setDefaultValues(this, R.xml.preferences, false);
         setContentView(R.layout.activity_pc_view);
+        updates = new HomeUpdate(this, findViewById(R.id.releaseUpdate));
         UiHelper.notifyNewRootView(this);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -46,5 +49,20 @@ public final class PcView extends LocalizedActivity {
                     getString(R.string.gen1_warning_title),
                     getString(R.string.gen1_warning_text));
         }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        updates.resume();
+    }
+
+    @Override protected void onPause() {
+        updates.pause();
+        super.onPause();
+    }
+
+    @Override protected void onDestroy() {
+        updates.close();
+        super.onDestroy();
     }
 }

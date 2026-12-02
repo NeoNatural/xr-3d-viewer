@@ -31,6 +31,11 @@ public final class StreamSettings extends LocalizedActivity {
             super.onCreate(state);
             addPreferencesFromResource(R.xml.preferences);
             LocalizedActivity activity = (LocalizedActivity) getActivity();
+            if (!getString(R.string.update_package).equals(activity.getPackageName())) {
+                android.preference.PreferenceGroup general =
+                        (android.preference.PreferenceGroup) findPreference("general_settings");
+                general.removePreference(findPreference("download_release_updates"));
+            }
             ListPreference language = (ListPreference) findPreference(LocalizedActivity.LANGUAGE_KEY);
             language.setValue(LocalizedActivity.language(activity));
             language.setOnPreferenceChangeListener((pref, value) -> {

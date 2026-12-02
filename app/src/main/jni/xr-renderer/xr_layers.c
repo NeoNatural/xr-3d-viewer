@@ -826,25 +826,6 @@ Java_com_limelight_binding_video_XrRenderer_nativeEndFrame(JNIEnv* env, jobject 
         quadWidth = ctx->screenOverride;
     }
 
-    // Video naturally redraws on each decoded frame. A still image has no new
-    // SurfaceTexture frame while its 3D controls move, so explicitly rerun the
-    // warp with the retained colour and depth textures for those adjustments.
-    if (newFrame) ctx->stereoRedrawPending = 1;
-    int edgeChanged = ctx->everRendered && ctx->edgeCorrection != ctx->drawnEdgeCorrection;
-    if ((ctx->stereoRedrawPending || edgeChanged) && ctx->shouldRender) {
-        long startNs = nowNs();
-
-        float texMatrix[16];
-        (*env)->GetFloatArrayRegion(env, texMatrixArr, 0, 16, texMatrix);
-        renderVideoFrame(ctx, texMatrix, separation, ctx->stereoRedrawPending);
-
-        long elapsed = nowNs() - startNs;
-        ctx->statFrames++;
-        ctx->statTotalNs += elapsed;
-        if (elapsed > ctx->statMaxNs) ctx->statMaxNs = elapsed;
-        logWarpStats(ctx);
-    }
-
     FrameView view;
     view.aspect = ctx->videoDisplayAspect;
     view.stereo = ctx->stereoMode != DEPTH_MODE_OFF;
@@ -873,6 +854,43 @@ Java_com_limelight_binding_video_XrRenderer_nativeEndFrame(JNIEnv* env, jobject 
     view.screenPose = ctx->screenPose;
     view.screenWidth = ctx->screenWidth;
     view.screenHeight = view.screenWidth * view.aspect;
+    // Video naturally redraws on each decoded frame. A still image has no new
+    // SurfaceTexture frame while its 3D controls move, so explicitly rerun the
+    // warp with the retained colour and depth textures for those adjustments.
+    if (newFrame) ctx->stereoRedrawPending = 1;
+    int edgeChanged = ctx->everRendered && ctx->edgeCorrection != ctx->drawnEdgeCorrection;
+    float bias = 0.0f;
+    if (ctx->shouldRender && view.space == ctx->localSpace &&
+        ctx->stereoMode == DEPTH_MODE_MODEL && separation > 0.0f) {
+        XrSpaceLocation head = { XR_TYPE_SPACE_LOCATION };
+        if (XR_SUCCEEDED(xrLocateSpace(ctx->viewSpace, view.space, ctx->predictedDisplayTime, &head))
+                && (head.locationFlags & XR_SPACE_LOCATION_POSITION_TRACKED_BIT)) {
+            Vec3 delta = {head.pose.position.x - view.screenPose.position.x,
+                          head.pose.position.y - view.screenPose.position.y,
+                          head.pose.position.z - view.screenPose.position.z};
+            Vec3 right = quatRotate(view.screenPose.orientation, (Vec3){1, 0, 0});
+            // A 20 cm lean transfers at most one eye's share of the warp.
+            float lean = vecDot(delta, right) / 0.20f;
+            bias = (eyeSwap ? 1.0f : -1.0f) * fmaxf(-1.0f, fminf(1.0f, lean));
+        }
+    }
+    // Ignore sub-2 mm jitter even when new video frames arrive.
+    if (bias != 0.0f && fabsf(bias - ctx->drawnViewBias) < 0.01f) bias = ctx->drawnViewBias;
+    int viewpointChanged = ctx->everRendered && bias != ctx->drawnViewBias;
+    if ((ctx->stereoRedrawPending || edgeChanged || viewpointChanged) && ctx->shouldRender) {
+        long startNs = nowNs();
+
+        float texMatrix[16];
+        (*env)->GetFloatArrayRegion(env, texMatrixArr, 0, 16, texMatrix);
+        renderVideoFrame(ctx, texMatrix, separation, bias, ctx->stereoRedrawPending);
+
+        long elapsed = nowNs() - startNs;
+        ctx->statFrames++;
+        ctx->statTotalNs += elapsed;
+        if (elapsed > ctx->statMaxNs) ctx->statMaxNs = elapsed;
+        logWarpStats(ctx);
+    }
+
     // The same test the picture's own layer makes below, so the furniture that
     // is pinned to the picture sits on whichever surface actually goes up
     view.screenCurved = view.curve > 0.01f && ctx->cylinderSupported;

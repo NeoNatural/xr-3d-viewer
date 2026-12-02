@@ -1,0 +1,13 @@
+<resources>
+    <string name="update_available">Update to %1$s</string>
+    <string name="update_downloading">Downloading %1$s…</string>
+    <string name="update_verifying">Verifying %1$s…</string>
+    <string name="update_install">Install %1$s</string>
+    <string name="update_retry">Update failed · Retry</string>
+    <string name="update_release">Open GitHub Release %1$s</string>
+    <string name="update_permission">Allow updates from this app in system settings.</string>
+    <string name="update_installer_error">Could not open the system installer.</string>
+    <string name="update_package" translatable="false">com.liang.xrmediaviewer</string>
+    <string name="update_auto_title">Automatically download updates</string>
+    <string name="update_auto_summary">Download new GitHub releases when you open the home screen. You confirm installation.</string>
+</resources>

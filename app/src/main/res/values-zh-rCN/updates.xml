@@ -1,0 +1,12 @@
+<resources>
+    <string name="update_available">更新到 %1$s</string>
+    <string name="update_downloading">正在下载 %1$s…</string>
+    <string name="update_verifying">正在校验 %1$s…</string>
+    <string name="update_install">安装 %1$s</string>
+    <string name="update_retry">更新失败 · 重试</string>
+    <string name="update_release">查看 GitHub 正式版 %1$s</string>
+    <string name="update_permission">请在系统设置中允许此应用安装更新。</string>
+    <string name="update_installer_error">无法打开系统安装程序。</string>
+    <string name="update_auto_title">自动下载更新</string>
+    <string name="update_auto_summary">打开首页时自动下载 GitHub 发布的新版本，安装前由你确认。</string>
+</resources>

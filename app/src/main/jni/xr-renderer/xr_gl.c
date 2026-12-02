@@ -381,7 +381,7 @@ static void runUpsample(XrCtx* ctx, const float* texMatrix) {
 }
 
 // Both eyes in one pass, since they search the same depth reads
-static void runOffsetSearch(XrCtx* ctx, float separation) {
+static void runOffsetSearch(XrCtx* ctx, float leftDisp, float rightDisp) {
     glBindFramebuffer(GL_FRAMEBUFFER, ctx->offsetFbo);
     glViewport(0, 0, ctx->upsampleWidth, ctx->upsampleHeight);
     if (ctx->srgbWriteControl) {
@@ -391,7 +391,7 @@ static void runOffsetSearch(XrCtx* ctx, float separation) {
     glUseProgram(ctx->offsetProgram);
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, ctx->upsampleTexture);
-    glUniform1f(ctx->offsetDispUniform, separation * ctx->upsampleWidth);
+    glUniform2f(ctx->offsetDispUniform, leftDisp * ctx->upsampleWidth, rightDisp * ctx->upsampleWidth);
     glUniform1f(ctx->offsetConvUniform, ctx->convergence);
 
     glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 16, VERTEX_DATA);
@@ -423,7 +423,7 @@ static int bindVideoTarget(XrCtx* ctx) {
     return 1;
 }
 
-void renderVideoFrame(XrCtx* ctx, const float* texMatrix, float separation, int refreshWarpInputs) {
+void renderVideoFrame(XrCtx* ctx, const float* texMatrix, float separation, float viewBias, int refreshWarpInputs) {
     // Picks up whatever the stage thread most recently finished, once per
     // frame and before anything below samples a depth slot. The acquire is
     // what makes the fence stored alongside the index visible here; the wait
@@ -457,8 +457,10 @@ void renderVideoFrame(XrCtx* ctx, const float* texMatrix, float separation, int 
         runDepthMotion(ctx, texMatrix);
         runUpsample(ctx, texMatrix);
     }
-    if (refreshWarpInputs && occluding) {
-        runOffsetSearch(ctx, separation);
+    float leftDisp = separation * (1.0f + viewBias);
+    float rightDisp = separation * (-1.0f + viewBias);
+    if (occluding && (refreshWarpInputs || viewBias != ctx->drawnViewBias)) {
+        runOffsetSearch(ctx, leftDisp, rightDisp);
     }
 
     // Inside the query window with the rest of them, so what the glow costs
@@ -512,7 +514,6 @@ void renderVideoFrame(XrCtx* ctx, const float* texMatrix, float separation, int 
     glUniform1i(ctx->edgeCorrectionUniform, ctx->edgeCorrection);
     glUniform1f(ctx->occlusionUniform, occluding ? 1.0f : 0.0f);
     glUniform1f(ctx->convergenceUniform, ctx->convergence);
-    glUniform1f(ctx->dispTexelsUniform, separation * ctx->upsampleWidth);
     glUniform1f(ctx->lowResWidthUniform, (float)ctx->upsampleWidth);
     glUniform1f(ctx->frameWidthUniform, (float)ctx->videoWidth);
 
@@ -552,8 +553,9 @@ void renderVideoFrame(XrCtx* ctx, const float* texMatrix, float separation, int 
         glViewport(half * w, 0, w, h);
         float disparity = 0.0f;
         if (eyes == 2 && ctx->stereoMode != DEPTH_MODE_EYETEST) {
-            disparity = (eye == 0) ? separation : -separation;
+            disparity = (eye == 0) ? leftDisp : rightDisp;
         }
+        glUniform1f(ctx->dispTexelsUniform, disparity * ctx->upsampleWidth);
         glUniform1f(ctx->disparityUniform, disparity);
         glUniform1f(ctx->eyeIndexUniform, (float)eye);
         glUniform1f(ctx->barTestUniform, ctx->stereoMode == DEPTH_MODE_SHIFTTEST ? 1.0f : 0.0f);
@@ -760,6 +762,7 @@ void renderVideoFrame(XrCtx* ctx, const float* texMatrix, float separation, int 
     }
 
     ctx->everRendered = 1;
+    ctx->drawnViewBias = viewBias;
     ctx->drawnEdgeCorrection = ctx->edgeCorrection;
     ctx->stereoRedrawPending = 0;
 }

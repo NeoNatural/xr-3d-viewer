@@ -4,7 +4,12 @@
 
 XR 3D Viewer 是一款开源 Android/OpenXR 媒体播放器，可在一体式头显上把普通照片和视频转换成立体 3D。支持本地文件、SMB/NAS 共享和网页视频。
 
-[下载 v0.8 正式版 APK](https://github.com/NeoNatural/xr-3d-viewer/releases/download/v0.8/xr-3d-viewer-v0.8.apk)
+[下载 v0.9 正式版 APK](https://github.com/NeoNatural/xr-3d-viewer/releases/download/v0.9/xr-3d-viewer-v0.9.apk)
+
+## v0.9 更新
+
+- **探头查看前后景。** 在沉浸式 3D 中将屏幕固定在空间里，然后左右移动头部。即使暂停视频或打开静态图片，近景和远景也会随视点产生相对位移。回到屏幕中央时恢复对称视差。
+- **从首页更新。** 正式版打开首页时会检查 GitHub Release，默认自动下载新版 APK。应用校验 SHA-256 后，由你在系统界面确认安装。在「设置 → 通用」中可以关闭自动下载，改为点首页提示下载。
 
 ## v0.8 更新
 
@@ -88,7 +93,7 @@ Media3/MediaCodec -> SurfaceTexture（外部 OES 纹理）
 已签名 APK，然后使用 Meta Quest Developer Hub、SideQuest 或 ADB 侧载：
 
 ```sh
-adb install -r xr-3d-viewer-v0.8.apk
+adb install -r xr-3d-viewer-v0.9.apk
 ```
 
 Android 会拒绝安装未签名的 Release APK。正式发布的附件在上传前均由 CI 验证，并附带
@@ -117,7 +122,7 @@ TB 等单位之间自动切换，最多保留一位小数，显示数值始终�
 视频进度条下方显示“已播放时长 / 总时长”，不足一小时显示 `分:秒`，一小时起显示
 `时:分:秒`。
 
-v0.8 正式 APK 沿用 v0.7 的包名 `com.liang.xrmediaviewer`。覆盖安装官方 v0.7 可保留设置和已保存的 NAS 连接。实验调试版独立安装。
+从 v0.8 或更早版本升级时，请先下载并覆盖安装此页的 `xr-3d-viewer-v0.9.apk`。此后的正式版可从首页更新。
 
 [版本记录](CHANGELOG.md)
 

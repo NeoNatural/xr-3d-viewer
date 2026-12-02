@@ -4,7 +4,12 @@
 
 XR 3D Viewer turns ordinary photos and videos into stereoscopic 3D on a standalone Android/OpenXR headset. Open media from local storage, an SMB/NAS share or a supported website.
 
-[Download the signed v0.8 APK](https://github.com/NeoNatural/xr-3d-viewer/releases/download/v0.8/xr-3d-viewer-v0.8.apk)
+[Download the signed v0.9 APK](https://github.com/NeoNatural/xr-3d-viewer/releases/download/v0.9/xr-3d-viewer-v0.9.apk)
+
+## New in v0.9
+
+- **Lean to look around foreground objects.** Move your head sideways in immersive 3D with the screen fixed in space. Foreground and background shift relative to each other, including in photos and paused videos. Return to the center for symmetric stereo.
+- **Update from the home screen.** The release build checks GitHub Releases and downloads new APKs automatically. After SHA-256 verification, confirm installation in the system prompt. Turn off automatic downloads in Settings → General to download updates manually from the home screen.
 
 ## New in v0.8
 
@@ -97,7 +102,7 @@ Download the signed APK from the repository's
 it with Meta Quest Developer Hub, SideQuest, or ADB:
 
 ```sh
-adb install -r xr-3d-viewer-v0.8.apk
+adb install -r xr-3d-viewer-v0.9.apk
 ```
 
 Android refuses unsigned release APKs. Official release assets are verified by
@@ -130,7 +135,7 @@ File sizes use decimal B/KB/MB/GB/TB units with up to one decimal and values bel
 The video seek bar shows elapsed / total time below the track, using `mm:ss` for
 times under one hour and `h:mm:ss` for longer times.
 
-The signed v0.8 APK uses the same application ID as v0.7 (`com.liang.xrmediaviewer`). Install it over the official v0.7 release to keep your settings and saved NAS connections. Experimental debug builds are separate installs.
+To upgrade from v0.8 or earlier, download and install `xr-3d-viewer-v0.9.apk` over your current official installation. Future releases can be installed from the home screen.
 
 [Changelog](CHANGELOG.md)
 

@@ -82,7 +82,7 @@ const char* const FRAGMENT_SRC =
     "    }\n"
     "    vec2 tc = v_plain;\n"
     "    float gapMask = 0.0, seed = 0.0;\n"
-    "    if (u_occlusion > 0.5) {\n"
+    "    if (u_occlusion > 0.5 && u_disparity != 0.0) {\n"
     // The offset map already picked the right surface. All that is left is
     // the exact position on it, which the low resolution search only knew to
     // within a texel, and that quantization stair steps along a diagonal
@@ -260,18 +260,18 @@ const char* const OFFSET_FRAGMENT_SRC =
     "precision highp float;\n"
     "in vec2 v_plain;\n"
     "uniform sampler2D u_depth;\n"
-    "uniform float u_dispTexels;\n"
+    "uniform vec2 u_dispTexels;\n"
     "uniform float u_convergence;\n"
     "out vec4 fragColor;\n"
     "void main() {\n"
     "    ivec2 sz = textureSize(u_depth, 0);\n"
     "    int x = int(gl_FragCoord.x);\n"
     "    int y = int(gl_FragCoord.y);\n"
-    "    int reach = int(ceil(abs(u_dispTexels)\n"
-    "                    * max(u_convergence, 1.0 - u_convergence))) + 2;\n"
     "    vec2 result = vec2(0.0), gap = vec2(0.0);\n"
     "    for (int eye = 0; eye < 2; eye++) {\n"
-    "        float disp = (eye == 0) ? u_dispTexels : -u_dispTexels;\n"
+    "        float disp = u_dispTexels[eye];\n"
+    "        int reach = int(ceil(abs(disp)\n"
+    "                    * max(u_convergence, 1.0 - u_convergence))) + 2;\n"
     "        float here = texelFetch(u_depth, ivec2(x, y), 0).a;\n"
     "        float bestD = -1.0;\n"
     "        float bestOff = -disp * (here - u_convergence);\n"
@@ -297,9 +297,9 @@ const char* const OFFSET_FRAGMENT_SRC =
     "            pd = cd;\n"
     "            pe = ce;\n"
     "        }\n"
-    "        result[eye] = bestOff;\n"
+    "        result[eye] = bestOff / (2.0 * float(reach));\n"
     "    }\n"
-    "    fragColor = vec4(result / (2.0 * float(reach)) + 0.5, gap);\n"
+    "    fragColor = vec4(result + 0.5, gap);\n"
     "}\n";
 
 // Feeds the depth model. The video is far larger than the map, so a single
